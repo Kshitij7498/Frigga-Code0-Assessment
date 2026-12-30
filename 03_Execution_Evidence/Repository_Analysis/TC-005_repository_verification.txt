@@ -1,0 +1,63 @@
+﻿TC-005 — REPOSITORY STRUCTURE INDEPENDENT VERIFICATION
+Date: 2026-12-29 21:02:50 +05:30
+Repository: C:\Users\Kshitij123\Documents\Frigga_Code0_Assessment\07_Test_Repository\flask
+
+========== GIT COMMIT ==========
+Expected: 49943b5a94413a530761350f04e896f76e8d620e
+Actual: 49943b5a94413a530761350f04e896f76e8d620e
+Commit matches: True
+
+========== FILE AND DIRECTORY VERIFICATION ==========
+src\flask\__init__.py | Exists: True
+src\flask\app.py | Exists: True
+src\flask\cli.py | Exists: True
+src\flask\__main__.py | Exists: True
+src\flask\blueprints.py | Exists: True
+src\flask\ctx.py | Exists: True
+src\flask\globals.py | Exists: True
+src\flask\config.py | Exists: True
+src\flask\wrappers.py | Exists: True
+src\flask\helpers.py | Exists: True
+src\flask\templating.py | Exists: True
+src\flask\sessions.py | Exists: True
+src\flask\testing.py | Exists: True
+src\flask\views.py | Exists: True
+src\flask\sansio\app.py | Exists: True
+tests | Exists: True
+tests\conftest.py | Exists: True
+tests\test_basic.py | Exists: True
+tests\test_appctx.py | Exists: True
+tests\test_blueprints.py | Exists: True
+tests\test_cli.py | Exists: True
+tests\test_request.py | Exists: True
+tests\test_views.py | Exists: True
+tests\test_config.py | Exists: True
+pyproject.toml | Exists: True
+uv.lock | Exists: True
+.pre-commit-config.yaml | Exists: True
+.readthedocs.yaml | Exists: True
+.editorconfig | Exists: True
+.gitignore | Exists: True
+.devcontainer\devcontainer.json | Exists: True
+.github\workflows\tests.yaml | Exists: True
+
+========== PROJECT CONFIGURATION ==========
+Line 23: dependencies = [
+Line 32: [project.optional-dependencies]
+Line 38: "ruff",
+Line 60: "pytest",
+Line 68: "pytest",
+Line 82: flask = "flask.cli:main"
+Line 86: build-backend = "flit_core.buildapi"
+Line 106: [tool.pytest.ini_options]
+Line 142: [tool.ruff]
+Line 148: [tool.ruff.lint]
+Line 158: [tool.ruff.lint.isort]
+Line 178: description = "pytest on latest dependency versions"
+Line 187: "pytest", "-v", "--tb=short", "--basetemp={env_tmp_dir}",
+Line 192: description = "pytest on minimum dependency versions"
+Line 205: "pytest", "-v", "--tb=short", "--basetemp={env_tmp_dir}",
+Line 211: description = "pytest on development dependency versions (git main branch)"
+Line 224: "pytest", "-v", "--tb=short", "--basetemp={env_tmp_dir}",
+
+========== REPOSITORY STATUS ==========

@@ -1,0 +1,42 @@
+﻿# Python environments and caches
+.venv/
+venv/
+env/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Credentials and local configuration
+.env
+.env.*
+!.env.example
+*.pem
+*.p12
+*.pfx
+*.key
+credentials.json
+secrets.json
+
+# Editors and operating system
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Temporary files, logs and backups
+*.log
+*.tmp
+*.bak
+*.backup*
+*~
+*.swp
+
+# Exclude Flask assessment subject repository
+07_Test_Repository/flask/
+
+# Git internals
+.git/

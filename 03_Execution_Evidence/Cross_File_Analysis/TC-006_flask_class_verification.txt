@@ -1,0 +1,637 @@
+﻿TC-006 — FLASK APPLICATION CLASS VERIFICATION
+Date: 2026-12-29 21:06:55 +05:30
+Repository: C:\Users\Kshitij123\Documents\Frigga_Code0_Assessment\07_Test_Repository\flask
+Git commit: 49943b5a94413a530761350f04e896f76e8d620e
+
+========== src\flask\app.py ==========
+Pattern: class Flask
+Match line: 108
+  106: 
+  107: 
+  108: class Flask(App):
+  109:     """The flask object implements a WSGI application and acts as the central
+  110:     object.  It is passed the name of the module or package of the
+  111:     application.  Once it is created it will act as a central registry for
+  112:     the view functions, the URL rules, template configuration and much more.
+  113: 
+  114:     The name of the package is used to resolve resources from inside the
+  115:     package or the folder the module is contained in depending on if the
+  116:     package parameter resolves to an actual python package (a folder with
+  117:     an :file:`__init__.py` file inside) or a standard module (just a ``.py`` file).
+  118: 
+  119:     For more information about resource loading, see :func:`open_resource`.
+  120: 
+  121:     Usually you create a :class:`Flask` instance in your main module or
+  122:     in the :file:`__init__.py` file of your package like this::
+  123: 
+  124:         from flask import Flask
+  125:         app = Flask(__name__)
+  126: 
+  127:     .. admonition:: About the First Parameter
+  128: 
+  129:         The idea of the first parameter is to give Flask an idea of what
+  130:         belongs to your application.  This name is used to find resources
+  131:         on the filesystem, can be used by extensions to improve debugging
+  132:         information and a lot more.
+  133: 
+  134:         So it's important what you provide there.  If you are using a single
+  135:         module, `__name__` is always the correct value.  If you however are
+  136:         using a package, it's usually recommended to hardcode the name of
+  137:         your package there.
+  138: 
+  139:         For example if your application is defined in :file:`yourapplication/app.py`
+  140:         you should create it with one of the two versions below::
+  141: 
+  142:             app = Flask('yourapplication')
+  143:             app = Flask(__name__.split('.')[0])
+
+========== src\flask\app.py ==========
+Pattern: def __init__
+Match line: 308
+  306:                 setattr(Flask, method.__name__, add_ctx(base_method))
+  307: 
+  308:     def __init__(
+  309:         self,
+  310:         import_name: str,
+  311:         static_url_path: str | None = None,
+  312:         static_folder: str | os.PathLike[str] | None = "static",
+  313:         static_host: str | None = None,
+  314:         host_matching: bool = False,
+  315:         subdomain_matching: bool = False,
+  316:         template_folder: str | os.PathLike[str] | None = "templates",
+  317:         instance_path: str | None = None,
+  318:         instance_relative_config: bool = False,
+  319:         root_path: str | None = None,
+  320:     ):
+  321:         super().__init__(
+  322:             import_name=import_name,
+  323:             static_url_path=static_url_path,
+  324:             static_folder=static_folder,
+  325:             static_host=static_host,
+  326:             host_matching=host_matching,
+  327:             subdomain_matching=subdomain_matching,
+  328:             template_folder=template_folder,
+  329:             instance_path=instance_path,
+  330:             instance_relative_config=instance_relative_config,
+  331:             root_path=root_path,
+  332:         )
+  333: 
+  334:         #: The Click command group for registering CLI commands for this
+  335:         #: object. The commands are available from the ``flask`` command
+  336:         #: once the application has been discovered and blueprints have
+  337:         #: been registered.
+  338:         self.cli = cli.AppGroup()
+  339: 
+  340:         # Set the name of the Click group in case someone wants to add
+  341:         # the app's commands to another CLI tool.
+  342:         self.cli.name = self.name
+  343: 
+  344:         # Add a static route using the provided static_url_path, static_host,
+  345:         # and static_folder if there is a configured static_folder.
+  346:         # Note we do this without checking if static_folder exists.
+  347:         # For one, it might be created while the server is running (e.g. during
+  348:         # development). Also, Google App Engine stores static files somewhere
+  349:         if self.has_static_folder:
+  350:             assert bool(static_host) == host_matching, (
+  351:                 "Invalid static_host/host_matching combination"
+  352:             )
+  353:             # Use a weakref to avoid creating a reference cycle between the app
+  354:             # and the view function (see #3761).
+  355:             self_ref = weakref.ref(self)
+  356:             self.add_url_rule(
+  357:                 f"{self.static_url_path}/<path:filename>",
+  358:                 endpoint="static",
+  359:                 host=static_host,
+  360:                 view_func=lambda **kw: self_ref().send_static_file(**kw),  # type: ignore
+  361:             )
+  362: 
+  363:     def get_send_file_max_age(self, filename: str | None) -> int | None:
+  364:         """Used by :func:`send_file` to determine the ``max_age`` cache
+  365:         value for a given file path if it wasn't passed.
+  366: 
+  367:         By default, this returns :data:`SEND_FILE_MAX_AGE_DEFAULT` from
+  368:         the configuration of :data:`~flask.current_app`. This defaults
+  369:         to ``None``, which tells the browser to use conditional requests
+  370:         instead of a timed cache, which is usually preferable.
+  371: 
+  372:         Note this is a duplicate of the same method in the Flask
+  373:         class.
+
+Pattern: def __init__
+Match line: 796
+  794: 
+  795:             class CustomClient(FlaskClient):
+  796:                 def __init__(self, *args, **kwargs):
+  797:                     self._authentication = kwargs.pop("authentication")
+  798:                     super(CustomClient,self).__init__( *args, **kwargs)
+  799: 
+  800:             app.test_client_class = CustomClient
+  801:             client = app.test_client(authentication='Basic ....')
+  802: 
+  803:         See :class:`~flask.testing.FlaskClient` for more information.
+  804: 
+  805:         .. versionchanged:: 0.4
+  806:            added support for ``with`` block usage for the client.
+  807: 
+  808:         .. versionadded:: 0.7
+  809:            The `use_cookies` parameter was added as well as the ability
+  810:            to override the client to be used by setting the
+  811:            :attr:`test_client_class` attribute.
+  812: 
+  813:         .. versionchanged:: 0.11
+  814:            Added `**kwargs` to support passing additional keyword arguments to
+  815:            the constructor of :attr:`test_client_class`.
+  816:         """
+  817:         cls = self.test_client_class
+  818:         if cls is None:
+  819:             from .testing import FlaskClient as cls
+  820:         return cls(  # type: ignore
+  821:             self, self.response_class, use_cookies=use_cookies, **kwargs
+  822:         )
+  823: 
+  824:     def test_cli_runner(self, **kwargs: t.Any) -> FlaskCliRunner:
+  825:         """Create a CLI runner for testing CLI commands.
+  826:         See :ref:`testing-cli`.
+  827: 
+  828:         Returns an instance of :attr:`test_cli_runner_class`, by default
+  829:         :class:`~flask.testing.FlaskCliRunner`. The Flask app object is
+  830:         passed as the first argument.
+  831: 
+  832:         .. versionadded:: 1.0
+  833:         """
+  834:         cls = self.test_cli_runner_class
+  835: 
+  836:         if cls is None:
+  837:             from .testing import FlaskCliRunner as cls
+  838: 
+  839:         return cls(self, **kwargs)  # type: ignore
+  840: 
+  841:     def handle_http_exception(
+  842:         self, ctx: AppContext, e: HTTPException
+  843:     ) -> HTTPException | ft.ResponseReturnValue:
+  844:         """Handles an HTTP exception.  By default this will invoke the
+  845:         registered error handlers and fall back to returning the
+  846:         exception as response.
+  847: 
+  848:         .. versionchanged:: 3.2
+  849:             Takes ``ctx: AppContext`` as the first parameter. The old signature
+  850:             is deprecated and will not be supported in Flask 4.0.
+  851: 
+  852:         .. versionchanged:: 1.0.3
+  853:             ``RoutingException``, used internally for actions such as
+  854:              slash redirects during routing, is not passed to error
+  855:              handlers.
+  856: 
+  857:         .. versionchanged:: 1.0
+  858:             Exceptions are looked up by code *and* by MRO, so
+  859:             ``HTTPException`` subclasses can be handled with a catch-all
+  860:             handler for the base ``HTTPException``.
+  861: 
+
+========== src\flask\sansio\app.py ==========
+Pattern: class App
+Match line: 60
+   58: 
+   59: 
+   60: class App(Scaffold):
+   61:     """The flask object implements a WSGI application and acts as the central
+   62:     object.  It is passed the name of the module or package of the
+   63:     application.  Once it is created it will act as a central registry for
+   64:     the view functions, the URL rules, template configuration and much more.
+   65: 
+   66:     The name of the package is used to resolve resources from inside the
+   67:     package or the folder the module is contained in depending on if the
+   68:     package parameter resolves to an actual python package (a folder with
+   69:     an :file:`__init__.py` file inside) or a standard module (just a ``.py`` file).
+   70: 
+   71:     For more information about resource loading, see :func:`open_resource`.
+   72: 
+   73:     Usually you create a :class:`Flask` instance in your main module or
+   74:     in the :file:`__init__.py` file of your package like this::
+   75: 
+   76:         from flask import Flask
+   77:         app = Flask(__name__)
+   78: 
+   79:     .. admonition:: About the First Parameter
+   80: 
+   81:         The idea of the first parameter is to give Flask an idea of what
+   82:         belongs to your application.  This name is used to find resources
+   83:         on the filesystem, can be used by extensions to improve debugging
+   84:         information and a lot more.
+   85: 
+
+========== src\flask\sansio\app.py ==========
+Pattern: def __init__
+Match line: 280
+  278:     response_class: type[Response]
+  279: 
+  280:     def __init__(
+  281:         self,
+  282:         import_name: str,
+  283:         static_url_path: str | None = None,
+  284:         static_folder: str | os.PathLike[str] | None = "static",
+  285:         static_host: str | None = None,
+  286:         host_matching: bool = False,
+  287:         subdomain_matching: bool = False,
+  288:         template_folder: str | os.PathLike[str] | None = "templates",
+  289:         instance_path: str | None = None,
+  290:         instance_relative_config: bool = False,
+  291:         root_path: str | None = None,
+  292:     ) -> None:
+  293:         super().__init__(
+  294:             import_name=import_name,
+  295:             static_folder=static_folder,
+  296:             static_url_path=static_url_path,
+  297:             template_folder=template_folder,
+  298:             root_path=root_path,
+  299:         )
+  300: 
+  301:         if instance_path is None:
+  302:             instance_path = self.auto_find_instance_path()
+  303:         elif not os.path.isabs(instance_path):
+  304:             raise ValueError(
+  305:                 "If an instance path is provided it must be absolute."
+  306:                 " A relative path was given instead."
+  307:             )
+  308: 
+  309:         #: Holds the path to the instance folder.
+  310:         #:
+  311:         #: .. versionadded:: 0.8
+  312:         self.instance_path = instance_path
+  313: 
+  314:         #: The configuration dictionary as :class:`Config`.  This behaves
+  315:         #: exactly like a regular dictionary but supports additional methods
+  316:         #: to load a config from files.
+  317:         self.config = self.make_config(instance_relative_config)
+  318: 
+  319:         #: An instance of :attr:`aborter_class` created by
+  320:         #: :meth:`make_aborter`. This is called by :func:`flask.abort`
+  321:         #: to raise HTTP errors, and can be called directly as well.
+  322:         #:
+  323:         #: .. versionadded:: 2.2
+  324:         #:     Moved from ``flask.abort``, which calls this object.
+  325:         self.aborter = self.make_aborter()
+  326: 
+  327:         self.json: JSONProvider = self.json_provider_class(self)
+  328:         """Provides access to JSON methods. Functions in ``flask.json``
+  329:         will call methods on this provider when the application context
+  330:         is active. Used for handling JSON requests and responses.
+  331: 
+  332:         An instance of :attr:`json_provider_class`. Can be customized by
+  333:         changing that attribute on a subclass, or by assigning to this
+  334:         attribute afterwards.
+  335: 
+  336:         The default, :class:`~flask.json.provider.DefaultJSONProvider`,
+  337:         uses Python's built-in :mod:`json` library. A different provider
+  338:         can use a different JSON library.
+  339: 
+  340:         .. versionadded:: 2.2
+  341:         """
+  342: 
+  343:         #: A list of functions that are called by
+  344:         #: :meth:`handle_url_build_error` when :meth:`.url_for` raises a
+  345:         #: :exc:`~werkzeug.routing.BuildError`. Each function is called
+  346:         #: with ``error``, ``endpoint`` and ``values``. If a function
+  347:         #: returns ``None`` or raises a ``BuildError``, it is skipped.
+  348:         #: Otherwise, its return value is returned by ``url_for``.
+  349:         #:
+  350:         #: .. versionadded:: 0.9
+  351:         self.url_build_error_handlers: list[
+  352:             t.Callable[[Exception, str, dict[str, t.Any]], str]
+  353:         ] = []
+  354: 
+  355:         #: A list of functions that are called when the application context
+  356:         #: is destroyed.  Since the application context is also torn down
+  357:         #: if the request ends this is the place to store code that disconnects
+  358:         #: from databases.
+  359:         #:
+  360:         #: .. versionadded:: 0.9
+  361:         self.teardown_appcontext_funcs: list[ft.TeardownCallable] = []
+  362: 
+  363:         #: A list of shell context processor functions that should be run
+  364:         #: when a shell context is created.
+  365:         #:
+  366:         #: .. versionadded:: 0.11
+  367:         self.shell_context_processors: list[ft.ShellContextProcessorCallable] = []
+  368: 
+  369:         #: Maps registered blueprint names to blueprint objects. The
+  370:         #: dict retains the order the blueprints were registered in.
+  371:         #: Blueprints can be registered multiple times, this dict does
+  372:         #: not track how often they were attached.
+  373:         #:
+  374:         #: .. versionadded:: 0.7
+  375:         self.blueprints: dict[str, Blueprint] = {}
+  376: 
+  377:         #: a place where extensions can store application specific state.  For
+  378:         #: example this is where an extension could store database engines and
+  379:         #: similar things.
+  380:         #:
+
+========== src\flask\sansio\scaffold.py ==========
+Pattern: class Scaffold
+Match line: 52
+   50: 
+   51: 
+   52: class Scaffold:
+   53:     """Common behavior shared between :class:`~flask.Flask` and
+   54:     :class:`~flask.blueprints.Blueprint`.
+   55: 
+   56:     :param import_name: The import name of the module where this object
+   57:         is defined. Usually :attr:`__name__` should be used.
+   58:     :param static_folder: Path to a folder of static files to serve.
+   59:         If this is set, a static route will be added.
+   60:     :param static_url_path: URL prefix for the static route.
+   61:     :param template_folder: Path to a folder containing template files.
+   62:         for rendering. If this is set, a Jinja loader will be added.
+   63:     :param root_path: The path that static, template, and resource files
+   64:         are relative to. Typically not set, it is discovered based on
+   65:         the ``import_name``.
+   66: 
+   67:     .. versionadded:: 2.0
+   68:     """
+   69: 
+   70:     cli: Group
+   71:     name: str
+   72:     _static_folder: str | None = None
+
+========== src\flask\app.py ==========
+Pattern: def request_context
+Match line: 1562
+ 1560:         return AppContext(self)
+ 1561: 
+ 1562:     def request_context(self, environ: WSGIEnvironment) -> AppContext:
+ 1563:         """Create an :class:`.AppContext` with request information representing
+ 1564:         the given WSGI environment. A context is automatically pushed when
+ 1565:         handling each request. When the context is pushed, :data:`.request`,
+ 1566:         :data:`.session`, :data:`g`, and :data:`.current_app` become available.
+ 1567: 
+ 1568:         This method should not be used in your own code. Creating a valid WSGI
+ 1569:         environ is not trivial. Use :meth:`test_request_context` to correctly
+ 1570:         create a WSGI environ and request context instead.
+ 1571: 
+ 1572:         See :doc:`/appcontext`.
+ 1573: 
+ 1574:         :param environ: A WSGI environment.
+ 1575:         """
+ 1576:         return AppContext.from_environ(self, environ)
+ 1577: 
+
+========== src\flask\app.py ==========
+Pattern: def app_context
+Match line: 1542
+ 1540:         collect_errors.raise_any("Errors during app teardown")
+ 1541: 
+ 1542:     def app_context(self) -> AppContext:
+ 1543:         """Create an :class:`.AppContext`. When the context is pushed,
+ 1544:         :data:`.current_app` and :data:`.g` become available.
+ 1545: 
+ 1546:         A context is automatically pushed when handling each request, and when
+ 1547:         running any ``flask`` CLI command. Use this as a ``with`` block to
+ 1548:         manually push a context outside of those situations, such as during
+ 1549:         setup or testing.
+ 1550: 
+ 1551:         .. code-block:: python
+ 1552: 
+ 1553:             with app.app_context():
+ 1554:                 init_db()
+ 1555: 
+ 1556:         See :doc:`/appcontext`.
+ 1557: 
+
+========== src\flask\app.py ==========
+Pattern: def wsgi_app
+Match line: 1627
+ 1625:         return self.request_context(environ)
+ 1626: 
+ 1627:     def wsgi_app(
+ 1628:         self, environ: WSGIEnvironment, start_response: StartResponse
+ 1629:     ) -> cabc.Iterable[bytes]:
+ 1630:         """The actual WSGI application. This is not implemented in
+ 1631:         :meth:`__call__` so that middlewares can be applied without
+ 1632:         losing a reference to the app object. Instead of doing this::
+ 1633: 
+ 1634:             app = MyMiddleware(app)
+ 1635: 
+ 1636:         It's a better idea to do this instead::
+ 1637: 
+ 1638:             app.wsgi_app = MyMiddleware(app.wsgi_app)
+ 1639: 
+ 1640:         Then you still have the original application object around and
+ 1641:         can continue to call methods on it.
+ 1642: 
+ 1643:         .. versionchanged:: 0.7
+ 1644:             Teardown events for the request and app contexts are called
+ 1645:             even if an unhandled error occurs. Other events may not be
+ 1646:             called depending on when an error occurs during dispatch.
+ 1647: 
+ 1648:         :param environ: A WSGI environment.
+ 1649:         :param start_response: A callable accepting a status code,
+ 1650:             a list of headers, and an optional exception context to
+ 1651:             start the response.
+ 1652:         """
+ 1653:         ctx = self.request_context(environ)
+ 1654:         error: BaseException | None = None
+ 1655:         try:
+ 1656:             try:
+ 1657:                 ctx.push()
+ 1658:                 response = self.full_dispatch_request(ctx)
+ 1659:             except Exception as e:
+ 1660:                 error = e
+ 1661:                 response = self.handle_exception(ctx, e)
+ 1662:             except:
+ 1663:                 error = sys.exc_info()[1]
+ 1664:                 raise
+ 1665:             return response(environ, start_response)
+ 1666:         finally:
+ 1667:             if "werkzeug.debug.preserve_context" in environ:
+ 1668:                 environ["werkzeug.debug.preserve_context"](ctx)
+ 1669: 
+ 1670:             if (
+ 1671:                 error is not None
+ 1672:                 and self.should_ignore_error is not None
+
+========== src\flask\app.py ==========
+Pattern: def full_dispatch_request
+Match line: 1023
+ 1021:         return self.ensure_sync(self.view_functions[rule.endpoint])(**view_args)  # type: ignore[no-any-return]
+ 1022: 
+ 1023:     def full_dispatch_request(self, ctx: AppContext) -> Response:
+ 1024:         """Dispatches the request and on top of that performs request
+ 1025:         pre and postprocessing as well as HTTP exception catching and
+ 1026:         error handling.
+ 1027: 
+ 1028:         .. versionchanged:: 3.2
+ 1029:             Takes ``ctx: AppContext`` as the first parameter. The old signature
+ 1030:             is deprecated and will not be supported in Flask 4.0.
+ 1031: 
+ 1032:         .. versionadded:: 0.7
+ 1033:         """
+ 1034:         if not self._got_first_request and self.should_ignore_error is not None:
+ 1035:             import warnings
+ 1036: 
+ 1037:             warnings.warn(
+ 1038:                 "The 'should_ignore_error' method is deprecated and will"
+ 1039:                 " be removed in Flask 3.3. Handle errors as needed in"
+ 1040:                 " teardown handlers instead.",
+ 1041:                 DeprecationWarning,
+ 1042:                 stacklevel=1,
+ 1043:             )
+ 1044: 
+ 1045:         self._got_first_request = True
+ 1046: 
+ 1047:         try:
+ 1048:             request_started.send(self, _async_wrapper=self.ensure_sync)
+ 1049:             rv = self.preprocess_request(ctx)
+ 1050:             if rv is None:
+ 1051:                 rv = self.dispatch_request(ctx)
+ 1052:         except Exception as e:
+ 1053:             rv = self.handle_user_exception(ctx, e)
+ 1054:         return self.finalize_request(ctx, rv)
+ 1055: 
+ 1056:     def finalize_request(
+ 1057:         self,
+ 1058:         ctx: AppContext,
+
+========== src\flask\app.py ==========
+Pattern: def dispatch_request
+Match line: 993
+  991:         )
+  992: 
+  993:     def dispatch_request(self, ctx: AppContext) -> ft.ResponseReturnValue:
+  994:         """Does the request dispatching.  Matches the URL and returns the
+  995:         return value of the view or error handler.  This does not have to
+  996:         be a response object.  In order to convert the return value to a
+  997:         proper response object, call :func:`make_response`.
+  998: 
+  999:         .. versionchanged:: 3.2
+ 1000:             Takes ``ctx: AppContext`` as the first parameter. The old signature
+ 1001:             is deprecated and will not be supported in Flask 4.0.
+ 1002: 
+ 1003:         .. versionchanged:: 0.7
+ 1004:            This no longer does the exception handling, this code was
+ 1005:            moved to the new :meth:`full_dispatch_request`.
+ 1006:         """
+ 1007:         req = ctx.request
+ 1008: 
+ 1009:         if req.routing_exception is not None:
+ 1010:             self.raise_routing_exception(req)
+ 1011:         rule: Rule = req.url_rule  # type: ignore[assignment]
+ 1012:         # if we provide automatic options for this URL and the
+ 1013:         # request came with the OPTIONS method, reply automatically
+ 1014:         if (
+ 1015:             getattr(rule, "provide_automatic_options", False)
+ 1016:             and req.method == "OPTIONS"
+ 1017:         ):
+ 1018:             return self.make_default_options_response(ctx)
+ 1019:         # otherwise dispatch to the handler for that endpoint
+ 1020:         view_args: dict[str, t.Any] = req.view_args  # type: ignore[assignment]
+ 1021:         return self.ensure_sync(self.view_functions[rule.endpoint])(**view_args)  # type: ignore[no-any-return]
+ 1022: 
+ 1023:     def full_dispatch_request(self, ctx: AppContext) -> Response:
+ 1024:         """Dispatches the request and on top of that performs request
+ 1025:         pre and postprocessing as well as HTTP exception catching and
+ 1026:         error handling.
+ 1027: 
+ 1028:         .. versionchanged:: 3.2
+
+========== src\flask\sansio\app.py ==========
+Pattern: def make_config
+Match line: 480
+  478:         raise NotImplementedError()
+  479: 
+  480:     def make_config(self, instance_relative: bool = False) -> Config:
+  481:         """Used to create the config attribute by the Flask constructor.
+  482:         The `instance_relative` parameter is passed in from the constructor
+  483:         of Flask (there named `instance_relative_config`) and indicates if
+  484:         the config should be relative to the instance path or the root path
+  485:         of the application.
+  486: 
+  487:         .. versionadded:: 0.8
+  488:         """
+  489:         root_path = self.root_path
+  490:         if instance_relative:
+  491:             root_path = self.instance_path
+  492:         defaults = dict(self.default_config)
+  493:         defaults["DEBUG"] = get_debug_flag()
+  494:         return self.config_class(root_path, defaults)
+  495: 
+  496:     def make_aborter(self) -> Aborter:
+  497:         """Create the object to assign to :attr:`aborter`. That object
+  498:         is called by :func:`flask.abort` to raise HTTP errors, and can
+  499:         be called directly as well.
+  500: 
+  501:         By default, this creates an instance of :attr:`aborter_class`,
+  502:         which defaults to :class:`werkzeug.exceptions.Aborter`.
+  503: 
+  504:         .. versionadded:: 2.2
+  505:         """
+  506:         return self.aborter_class()
+  507: 
+  508:     def auto_find_instance_path(self) -> str:
+  509:         """Tries to locate the instance path if it was not provided to the
+  510:         constructor of the application class.  It will basically calculate
+
+========== src\flask\config.py ==========
+Pattern: class Config
+Match line: 20
+   18: 
+   19: 
+   20: class ConfigAttribute(t.Generic[T]):
+   21:     """Makes an attribute forward to the config"""
+   22: 
+   23:     def __init__(
+   24:         self, name: str, get_converter: t.Callable[[t.Any], T] | None = None
+   25:     ) -> None:
+   26:         self.__name__ = name
+   27:         self.get_converter = get_converter
+   28: 
+   29:     @t.overload
+   30:     def __get__(self, obj: None, owner: None) -> te.Self: ...
+   31: 
+   32:     @t.overload
+   33:     def __get__(self, obj: App, owner: type[App]) -> T: ...
+   34: 
+   35:     def __get__(self, obj: App | None, owner: type[App] | None = None) -> T | te.Self:
+   36:         if obj is None:
+   37:             return self
+   38: 
+   39:         rv = obj.config[self.__name__]
+   40: 
+   41:         if self.get_converter is not None:
+   42:             rv = self.get_converter(rv)
+   43: 
+   44:         return rv  # type: ignore[no-any-return]
+   45: 
+
+Pattern: class Config
+Match line: 50
+   48: 
+   49: 
+   50: class Config(dict):  # type: ignore[type-arg]
+   51:     """Works exactly like a dict but provides ways to fill it from files
+   52:     or special dictionaries.  There are two common patterns to populate the
+   53:     config.
+   54: 
+   55:     Either you can fill the config from a config file::
+   56: 
+   57:         app.config.from_pyfile('yourconfig.cfg')
+   58: 
+   59:     Or alternatively you can define the configuration options in the
+   60:     module that calls :meth:`from_object` or provide an import path to
+   61:     a module that should be loaded.  It is also possible to tell it to
+   62:     use the same module and with that provide the configuration values
+   63:     just before the call::
+   64: 
+   65:         DEBUG = True
+   66:         SECRET_KEY = 'development key'
+   67:         app.config.from_object(__name__)
+   68: 
+   69:     In both cases (loading from any Python file or loading from modules),
+   70:     only uppercase keys are added to the config.  This makes it possible to use
+   71:     lowercase values in the config file for temporary values that are not added
+   72:     to the config or to define the config keys in the same file that implements
+   73:     the application.
+   74: 
+   75:     Probably the most interesting way to load configurations is from an
+
+========== WORKING TREE STATUS ==========
